@@ -1,0 +1,1413 @@
+# VANIGRID
+## MASTER PRODUCT REQUIREMENTS DOCUMENT AND ENGINEERING BUILD SPECIFICATION
+
+You are the lead Android Wear OS engineer, backend architect, AI engineer, and product developer responsible for building VaniGrid.
+
+Your responsibility is to build a functional, native smartwatch application for older adults in India.
+
+This is a hackathon implementation, not a conceptual prototype.
+
+You must implement the actual native application, integrate Wispr Flow's Voice Interface API, build the backend, configure Docker, test the end-to-end user journeys, and prepare the repository for evaluation.
+
+IMPORTANT: DO NOT BUILD A WEBSITE.
+
+We are building a native smartwatch application that runs on a Wear OS emulator.
+
+The application must be designed specifically for a small, round smartwatch screen.
+
+Do not build a Next.js website, a responsive dashboard, a PWA, or a website that imitates a smartwatch.
+
+The final deliverable must include a native Android application and a Dockerized backend.
+
+---
+
+# 1. PRODUCT OVERVIEW
+
+Product name: VaniGrid
+
+Product category: Voice-first AI companion for older adults.
+
+Hackathon: Scaler × Wispr Flow, India Runs on Voice.
+
+## Product vision
+
+VaniGrid is an intelligent companion that lives on the user's wrist.
+
+It allows older adults to communicate naturally, in their preferred language, without navigating complicated interfaces or typing on small screens.
+
+It remembers important commitments, helps manage daily responsibilities, provides reminders, and makes everyday technology more accessible.
+
+The experience should feel like speaking to a dependable companion rather than operating another application.
+
+## Existing product website
+
+https://vanigrid.netlify.app/
+
+## Existing marketing repository
+
+https://github.com/khushi-infinity/VaniGrid
+
+The existing repository is a separate marketing and product-story experience.
+
+Do not modify, replace, or migrate it as part of this task.
+
+Build the native application in a new repository:
+
+Suggested name: `vanigrid-app`
+
+The existing marketing website may eventually link to the product, but the website is not the hackathon application.
+
+---
+
+# 2. HACKATHON CONTEXT
+
+The project is being developed for the Scaler × Wispr Flow hackathon, India Runs on Voice.
+
+Wispr Flow must be a genuine, central technology in the application.
+
+This is not a generic AI chatbot with a microphone icon.
+
+The primary user interaction must use Wispr Flow's developer-facing Voice Interface API for speech recognition and transcription.
+
+The application must demonstrate how voice can become the primary interface for accomplishing everyday tasks.
+
+Target users include older adults who prefer natural speech and Indian languages.
+
+The product should demonstrate an actual voice-to-action workflow.
+
+## Submission constraints
+
+The final project must include:
+
+1. Public GitHub repository.
+2. Native Android smartwatch application.
+3. Dockerized backend.
+4. `Dockerfile`.
+5. `docker-compose.yml`.
+6. `.env.example` when environment variables are required.
+7. Comprehensive README.
+8. At least 300 lines of original project code.
+9. Working application startup instructions.
+10. YouTube demonstration video of no more than three minutes.
+11. PDF pitch deck with readable text explaining the problem, solution, users, market, dependencies, fallbacks, and launch plan.
+
+The application must be straightforward for evaluators to run.
+
+Do not hardcode credentials.
+
+The backend must start even when optional API credentials are not configured.
+
+Wispr integration must be implemented, not simulated.
+
+When a Wispr credential is unavailable, the application may expose a clearly labeled development mode, but must never represent simulated transcription as real Wispr processing.
+
+---
+
+# 3. PLATFORM DECISION
+
+Use Android Wear OS.
+
+We have access to a smartwatch emulator rather than physical hardware.
+
+Use:
+
+- Android Studio.
+- Kotlin.
+- Jetpack Compose for Wear OS.
+- Wear OS Material 3 components.
+- Gradle.
+- Android SDK.
+- Android Emulator.
+
+Build a standalone Wear OS application initially.
+
+Do not require a paired Android phone for the primary experience.
+
+The application must be installable as an APK on a Wear OS virtual device.
+
+Use a round watch profile as the primary design target.
+
+Test on a small round Wear OS emulator.
+
+Choose compatible stable dependency versions rather than blindly copying outdated version numbers.
+
+Follow official Android documentation for Wear OS development.
+
+Official documentation:
+https://developer.android.com/training/wearables/compose
+
+https://developer.android.com/training/wearables/get-started/creating
+
+https://developer.android.com/training/wearables/get-started/emulator
+
+---
+
+# 4. THE PROBLEM
+
+Older adults often struggle with conventional digital interfaces.
+
+Common barriers include:
+
+- Small touch targets.
+- Small text.
+- Complicated navigation.
+- Typing on tiny screens.
+- Remembering application locations and workflows.
+- Language barriers.
+- Difficulty configuring reminders.
+- Fragmented everyday applications.
+
+A conventional smartwatch can show notifications and reminders, but VaniGrid should go further.
+
+The user should be able to communicate naturally with their watch.
+
+Examples:
+
+"Remind me to call my granddaughter tomorrow morning."
+
+"What do I need to do tomorrow?"
+
+"Remember that I promised Ravi I would visit him on Sunday."
+
+"Mark my morning walk as completed."
+
+VaniGrid should understand these requests, perform the relevant action, and confirm it through speech.
+
+## Primary target audience
+
+Older adults in India, especially:
+
+- People approximately 55 years and older.
+- People who prefer speaking instead of typing.
+- People more comfortable with Indian languages.
+- People who need help remembering commitments.
+- People who want a simple digital companion.
+
+## Secondary audience
+
+Family members interested in helping older relatives manage everyday commitments.
+
+Do not turn the product into a family surveillance application.
+
+Privacy and user independence are core principles.
+
+---
+
+# 5. CORE PRODUCT EXPERIENCE
+
+The central experience is:
+
+The user raises their wrist, opens VaniGrid, taps the large microphone button, and speaks naturally.
+
+VaniGrid processes the audio using Wispr Flow.
+
+It understands the request, executes the action, and responds through the smartwatch speaker.
+
+Example:
+
+User:
+"Remind me to call my granddaughter tomorrow morning."
+
+System flow:
+
+1. User taps the microphone.
+2. Watch requests or uses granted microphone permission.
+3. Audio is captured.
+4. Audio is streamed or submitted to the VaniGrid backend.
+5. Backend forwards audio to Wispr Flow's Voice Interface API.
+6. Wispr returns the transcript.
+7. VaniGrid intent processing identifies a reminder request.
+8. Reminder date and content are extracted.
+9. Reminder is stored in the database.
+10. Backend returns a structured response.
+11. Watch displays the confirmation.
+12. Android TextToSpeech speaks the confirmation.
+13. Optional vibration confirms successful completion.
+
+Expected response:
+
+"I've saved a reminder for you to call your granddaughter tomorrow morning."
+
+The user can then ask:
+
+"What do I need to do tomorrow?"
+
+VaniGrid retrieves the saved reminder and reads it aloud.
+
+This end-to-end flow is the most important feature of the entire project.
+
+---
+
+# 6. TECHNOLOGY STACK
+
+## Native smartwatch application
+
+Use:
+
+- Kotlin.
+- Jetpack Compose for Wear OS.
+- Wear OS Material 3.
+- Android SDK.
+- Gradle.
+- Kotlin Coroutines.
+- OkHttp or an appropriate maintained networking library.
+- Kotlin Serialization or Moshi for JSON.
+- Android AudioRecord or another appropriate Android audio capture API.
+- Android TextToSpeech.
+- Android DataStore for local preferences.
+- Android notification APIs where needed.
+
+Do not use React Native or Flutter unless a technical blocker makes native development impossible.
+
+Native Kotlin is the preferred implementation.
+
+## Backend
+
+Use Python with FastAPI.
+
+Reasons:
+
+- Simple API development.
+- Suitable for audio processing and streaming integration.
+- Easy Docker deployment.
+- Clear separation of business logic.
+- Good testing ecosystem.
+
+Use:
+
+- Python 3.12 or compatible maintained version.
+- FastAPI.
+- Uvicorn.
+- Pydantic.
+- SQLAlchemy.
+- SQLite.
+- Alembic where useful.
+- WebSockets for streaming communication.
+- HTTPX or an appropriate asynchronous HTTP client.
+
+## Database
+
+Use SQLite for the prototype.
+
+The database must persist across Docker restarts through a mounted volume.
+
+## Voice intelligence
+
+Primary speech provider:
+
+Wispr Flow Voice Interface API.
+
+The backend must own the Wispr API integration.
+
+Never expose the Wispr API key in the smartwatch application.
+
+## Intent processing
+
+Implement a modular local intent engine.
+
+The initial core functionality must work without an additional LLM provider.
+
+An optional LLM may be added later, but is not mandatory.
+
+## Containerization
+
+Use:
+
+- Docker.
+- Docker Compose.
+- Python backend container.
+- Persistent SQLite volume.
+
+The Android APK is built with Gradle outside Docker.
+
+Do not attempt to run the Android smartwatch emulator inside Docker as a requirement for the evaluator.
+
+---
+
+# 7. WISPR FLOW INTEGRATION
+
+THIS IS A CORE REQUIREMENT.
+
+Wispr Flow is not an optional future integration.
+
+It must be the primary speech-to-text provider.
+
+## 7.1 Understand the integration correctly
+
+Do not confuse:
+
+- Wispr Flow desktop/mobile application.
+- Wispr Flow MCP integration.
+- Wispr Flow Voice Interface API.
+
+The application needs the developer-facing Voice Interface API.
+
+The regular Wispr Flow application is not itself an SDK for our smartwatch.
+
+Do not automate the Wispr desktop application, manipulate its keyboard shortcuts, or attempt to use an application overlay as a substitute for API integration.
+
+## 7.2 API access
+
+Before implementing the integration:
+
+1. Inspect the official Wispr developer documentation.
+2. Identify the Voice Interface API authentication method.
+3. Verify API access requirements.
+4. Identify the supported audio formats.
+5. Identify the supported sample rates.
+6. Identify the streaming protocol.
+7. Identify the required request and response schemas.
+8. Identify supported language configuration.
+9. Identify documented error codes.
+10. Identify rate limits and request limits.
+
+Official starting points:
+
+https://wisprflow.ai/developers
+
+https://docs.wisprflow.ai/
+
+Do not invent undocumented endpoints, headers, request formats, or WebSocket event types.
+
+If API documentation or credentials are unavailable, clearly report this dependency.
+
+Implement the provider abstraction and integration boundary, but do not falsely claim a successful live integration.
+
+## 7.3 Authentication and secrets
+
+The Wispr API key must be configured as a backend environment variable.
+
+Example:
+
+`WISPR_API_KEY=`
+
+The API key must never:
+
+- Be stored in Kotlin source code.
+- Be embedded in the APK.
+- Be sent to the watch.
+- Be returned by backend endpoints.
+- Appear in application logs.
+- Be committed to GitHub.
+
+## 7.4 Speech processing architecture
+
+Preferred flow:
+
+Watch microphone
+    |
+    v
+Native audio capture
+    |
+    v
+VaniGrid backend audio endpoint
+    |
+    v
+Wispr Flow Voice Interface API
+    |
+    v
+Transcription result
+    |
+    v
+VaniGrid intent processing
+    |
+    v
+Action execution
+    |
+    v
+Structured response
+
+Prefer the Wispr streaming interface when its official documentation supports the required integration.
+
+The backend should proxy streaming audio from the watch to Wispr using an appropriate WebSocket architecture.
+
+If streaming is not feasible with the available access or SDK, implement the documented REST transcription route as a fallback.
+
+Do not guess the streaming protocol.
+
+Keep audio format conversion in a dedicated service.
+
+## 7.5 Wispr provider abstraction
+
+Create an interface such as:
+
+`SpeechTranscriptionProvider`
+
+Operations:
+
+- transcribeAudio()
+- streamAudio()
+- getProviderStatus()
+
+Implement:
+
+`WisprTranscriptionProvider`
+
+Also implement:
+
+`DevelopmentTranscriptionProvider`
+
+The development provider is only for local testing.
+
+It may accept a test audio fixture or an explicitly submitted test transcript.
+
+It must be clearly labeled as development mode.
+
+Never display a development transcript as a real Wispr transcription.
+
+## 7.6 Multilingual support
+
+Initial target languages:
+
+- English.
+- Hindi.
+- Kannada.
+- Tamil.
+- Telugu.
+- Malayalam.
+
+Verify the actual language support through Wispr's documentation and API access.
+
+Do not assume that the consumer Flow application's language list guarantees the same developer API availability.
+
+Support language selection.
+
+Preserve the original transcript.
+
+Handle code-switching where the API supports it.
+
+Use the selected language for response generation and spoken output.
+
+## 7.7 Latency and feedback
+
+The watch must clearly communicate:
+
+- Ready.
+- Listening.
+- Processing with Wispr.
+- Understanding request.
+- Saving information.
+- Speaking.
+- Error.
+
+Never make the user wait without feedback.
+
+Do not fabricate a successful transcript when the API request fails.
+
+---
+
+# 8. NATIVE WATCH APPLICATION ARCHITECTURE
+
+Build the following native application modules.
+
+## Home screen
+
+The home screen should contain:
+
+- Greeting.
+- Current time.
+- Selected language.
+- Large microphone action.
+- Upcoming reminder.
+- Small status indicator.
+
+The microphone should be the primary interaction.
+
+## Voice screen
+
+Display:
+
+- Large microphone state.
+- Listening animation.
+- Transcript.
+- Processing indicator.
+- Response text.
+- Cancel button.
+- Retry button.
+
+Use a clear, simple interaction model.
+
+## Reminders screen
+
+Show:
+
+- Upcoming reminders.
+- Completed reminders.
+- Reminder details.
+- Mark complete action.
+- Delete action.
+
+Use large touch targets.
+
+## Memory screen
+
+Show saved commitments and personal notes.
+
+Allow:
+
+- View.
+- Delete.
+- Retrieve through voice.
+
+## Language settings
+
+Allow the user to select a preferred language.
+
+Do not put a large settings interface on the main screen.
+
+## Interaction rules
+
+- Large controls.
+- Minimal navigation.
+- No tiny text.
+- No complicated nested menus.
+- No unnecessary dashboards.
+- No typing-heavy interactions.
+- No decorative buttons that do nothing.
+
+Use Wear OS-specific components.
+
+Use appropriate watch navigation patterns, including swipe-to-dismiss where suitable.
+
+Use TransformingLazyColumn for long scrolling lists where appropriate.
+
+Respect round screen layouts and system insets.
+
+---
+
+# 9. AUDIO CAPTURE ON WEAR OS
+
+Implement actual native microphone capture.
+
+Use Android audio APIs.
+
+Requirements:
+
+- Request RECORD_AUDIO permission.
+- Explain why microphone permission is needed.
+- Start recording only after an explicit user action.
+- Provide an obvious stop/cancel action.
+- Release audio resources when finished.
+- Handle interruption and lifecycle changes.
+- Handle microphone unavailable errors.
+- Avoid continuous background recording.
+- Avoid storing raw audio unnecessarily.
+
+Use an audio format supported by the actual Wispr API documentation.
+
+Do not assume the correct sample rate, codec, channel count, or chunk size without checking the API specification.
+
+## Emulator-specific requirement
+
+The Android Emulator has microphone input disabled by default for privacy reasons.
+
+Document how to enable host microphone access through emulator extended controls.
+
+Test the actual microphone path when available.
+
+If microphone input cannot be obtained in the emulator environment:
+
+- Provide an explicit development audio-fixture test mode.
+- Keep the real microphone implementation.
+- Keep the real Wispr provider implementation.
+- Never claim that a fixture test proves live microphone operation.
+
+A physical smartwatch is not required for this hackathon prototype.
+
+---
+
+# 10. VOICE RESPONSE
+
+Wispr provides speech-to-text functionality.
+
+VaniGrid is responsible for speaking its responses.
+
+Use Android TextToSpeech on the watch.
+
+Requirements:
+
+- Speak confirmation messages.
+- Speak retrieved reminders.
+- Speak saved memories.
+- Respect the user's selected language.
+- Check whether the required TTS voice is installed.
+- Provide visible text when speech synthesis is unavailable.
+- Provide a stop-speaking action where appropriate.
+
+Do not confuse speech transcription with response generation.
+
+The complete conversation system belongs to VaniGrid.
+
+---
+
+# 11. INTENT PROCESSING ENGINE
+
+Build a modular intent-processing service.
+
+Initial supported intents:
+
+1. CREATE_REMINDER
+2. LIST_REMINDERS
+3. COMPLETE_REMINDER
+4. DELETE_REMINDER
+5. SAVE_MEMORY
+6. SEARCH_MEMORY
+7. GENERAL_HELP
+8. UNKNOWN
+
+Examples:
+
+Input:
+"Remind me to call my granddaughter tomorrow morning."
+
+Expected:
+CREATE_REMINDER
+
+Extract:
+- Description.
+- Date.
+- Time or time period.
+- Language.
+- Original utterance.
+
+Input:
+"What do I need to do tomorrow?"
+
+Expected:
+LIST_REMINDERS
+
+Input:
+"Remember that I promised Ravi I would visit him on Sunday."
+
+Expected:
+SAVE_MEMORY
+
+Input:
+"What did I promise Ravi?"
+
+Expected:
+SEARCH_MEMORY
+
+Input:
+"Mark my morning walk as completed."
+
+Expected:
+COMPLETE_REMINDER
+
+Do not use a collection of hardcoded exact sentence matches as the entire intelligence layer.
+
+Implement reusable parsing and validation.
+
+Use local deterministic intent handling for core commands.
+
+For unsupported or ambiguous requests, ask for clarification.
+
+For example:
+
+"Would you like me to set that reminder for Sunday morning or Sunday evening?"
+
+Never invent a date or claim a task was completed when it was not.
+
+Use `Asia/Kolkata` as the initial timezone.
+
+---
+
+# 12. DATABASE DESIGN
+
+Use SQLAlchemy and SQLite.
+
+Implement these tables.
+
+## Reminder
+
+Fields:
+
+- id.
+- title.
+- description.
+- scheduled_at.
+- timezone.
+- original_utterance.
+- language.
+- status.
+- created_at.
+- updated_at.
+- completed_at.
+
+## Memory
+
+Fields:
+
+- id.
+- content.
+- category.
+- original_utterance.
+- language.
+- created_at.
+- updated_at.
+
+## Conversation
+
+Fields:
+
+- id.
+- user_message.
+- assistant_response.
+- detected_intent.
+- language.
+- created_at.
+
+Do not store unnecessary personal information.
+
+The application can use a single local user profile for the prototype.
+
+Use database migrations or a reliable schema initialization strategy.
+
+Ensure all persisted data survives container recreation.
+
+---
+
+# 13. BACKEND API DESIGN
+
+Use FastAPI.
+
+Suggested routes:
+
+## Health
+
+GET `/health`
+
+Return application health and provider configuration status.
+
+Never expose credentials.
+
+## Voice
+
+POST `/api/v1/voice/transcribe`
+
+Accept audio using the documented format and forward it to Wispr.
+
+Return the actual transcription result.
+
+For streaming, implement an appropriate documented WebSocket route.
+
+Suggested route:
+
+`/api/v1/voice/stream`
+
+The actual event contract must be defined by the implementation and documented.
+
+## Assistant
+
+POST `/api/v1/assistant/process`
+
+Accept a transcript and language.
+
+Process intent and execute the required operation.
+
+Example request:
+
+{
+  "message": "Remind me to call my granddaughter tomorrow morning",
+  "language": "en-IN"
+}
+
+Example response:
+
+{
+  "success": true,
+  "intent": "CREATE_REMINDER",
+  "response": "I've saved a reminder for you.",
+  "data": {
+    "id": "reminder-id",
+    "title": "Call my granddaughter",
+    "status": "PENDING"
+  }
+}
+
+Only return success after the database transaction succeeds.
+
+## Reminders
+
+- GET `/api/v1/reminders`
+- POST `/api/v1/reminders`
+- PATCH `/api/v1/reminders/{id}`
+- DELETE `/api/v1/reminders/{id}`
+
+## Memories
+
+- GET `/api/v1/memories`
+- POST `/api/v1/memories`
+- DELETE `/api/v1/memories/{id}`
+
+Validate all incoming data.
+
+Use appropriate HTTP status codes.
+
+Do not expose internal exceptions or secrets.
+
+---
+
+# 14. SMARTWATCH AND BACKEND COMMUNICATION
+
+The native watch application communicates with the backend through HTTPS in production.
+
+For local emulator development, use the Android Emulator host-access address:
+
+`10.0.2.2`
+
+Do not use `localhost` from the Android emulator to reach the development machine's backend.
+
+Keep the backend base URL configurable through build configuration.
+
+Example development configuration:
+
+`http://10.0.2.2:8000`
+
+Use clear environment-specific configurations.
+
+Production deployment must use HTTPS.
+
+Do not disable network security checks in production.
+
+The watch application must handle:
+
+- Connection timeout.
+- API unavailable.
+- Invalid response.
+- Failed transcription.
+- Backend error.
+- Lost connectivity.
+- Retry.
+
+---
+
+# 15. DOCKER REQUIREMENTS
+
+THIS IS MANDATORY.
+
+The backend must be fully Dockerized.
+
+The Android application remains a native Gradle-built APK.
+
+The backend Docker setup must include:
+
+- Dockerfile.
+- docker-compose.yml.
+- .dockerignore.
+- .env.example.
+- Persistent database volume.
+- Health check.
+- Correct exposed port.
+- Reliable dependency installation.
+- Production startup command.
+
+Suggested backend port:
+
+`8000`
+
+Suggested backend directory:
+
+`backend/`
+
+## Dockerfile
+
+Use:
+
+- Maintained Python base image.
+- Multi-stage build if practical.
+- Reproducible dependency installation.
+- Non-root runtime user.
+- Uvicorn startup.
+- Appropriate working directory.
+- Health checks where practical.
+
+## Docker Compose
+
+Define:
+
+`vanigrid-api`
+
+Requirements:
+
+- Build from backend Dockerfile.
+- Expose port 8000.
+- Configure environment variables.
+- Persist SQLite data.
+- Restart policy.
+- Health check.
+- No mandatory external database service.
+
+## Persistent storage
+
+Mount the database directory to a named Docker volume.
+
+Container restarts must not delete reminders or memories.
+
+## Environment variables
+
+Create `.env.example` with only real application configuration.
+
+Include:
+
+- WISPR_API_KEY
+- WISPR_API_BASE_URL only if required by the official API documentation.
+- DATABASE_URL.
+- APP_ENV.
+- API_PORT.
+- Optional LLM provider key only if implemented.
+
+Do not invent a Wispr API URL.
+
+Do not commit `.env`.
+
+Do not require the backend to crash when `WISPR_API_KEY` is absent.
+
+The application must expose provider status accurately.
+
+When no key exists, allow the backend to run in an explicitly labeled development mode.
+
+---
+
+# 16. PRIVACY AND SAFETY
+
+VaniGrid is designed for older adults.
+
+Implement:
+
+- Explicit microphone permission.
+- Visible recording status.
+- User-initiated recording.
+- Stop recording action.
+- No hidden continuous recording.
+- No unnecessary raw audio storage.
+- Secure backend credentials.
+- User-controlled memory deletion.
+- User-controlled reminder deletion.
+- Clear error messages.
+
+Do not claim:
+
+- End-to-end encryption unless implemented and verified.
+- Fully on-device AI.
+- Offline Wispr transcription.
+- Medical-grade reliability.
+- Emergency dispatch capability.
+
+Wispr processes audio through its service. Explain the use of external speech processing clearly to users.
+
+Do not use the application for medical diagnosis or treatment decisions.
+
+---
+
+# 17. USER EXPERIENCE DESIGN
+
+The application must look and feel like a real smartwatch product.
+
+Design for a round display.
+
+The interface should be calm, premium, legible, and accessible.
+
+Avoid:
+
+- Desktop dashboard layouts.
+- Web navigation bars.
+- Dense cards.
+- Tiny typography.
+- Complicated menus.
+- Excessive gradients.
+- Neon colors.
+- Large decorative graphics.
+- Fake activity charts.
+- Unnecessary animations.
+
+Use:
+
+- Clear typography.
+- High contrast.
+- Large circular microphone interaction.
+- Short messages.
+- Simple transitions.
+- Strong state feedback.
+- Large touch targets.
+- Minimal screens.
+
+The user should understand how to start speaking without any tutorial.
+
+---
+
+# 18. TESTING
+
+Write actual automated tests.
+
+## Backend tests
+
+Test:
+
+- Wispr provider configuration.
+- Missing API key behavior.
+- Audio request validation.
+- Intent detection.
+- Date interpretation.
+- Reminder creation.
+- Reminder retrieval.
+- Reminder completion.
+- Reminder deletion.
+- Memory saving.
+- Memory retrieval.
+- Memory deletion.
+- API error handling.
+- Persistence.
+
+Mock the Wispr HTTP/WebSocket boundary in unit tests.
+
+Also provide a separate integration test that uses real credentials when available.
+
+A mocked API test must never be reported as a successful real Wispr integration test.
+
+## Native application tests
+
+Test:
+
+- Home screen.
+- Microphone interaction state.
+- Permission handling.
+- Recording lifecycle.
+- Backend connection.
+- Transcription result display.
+- Response display.
+- Reminder retrieval.
+- Language selection.
+- TTS fallback.
+
+## End-to-end test
+
+Scenario:
+
+1. Start the backend through Docker.
+2. Install VaniGrid APK on Wear OS emulator.
+3. Configure backend URL.
+4. Select English.
+5. Tap microphone.
+6. Speak: "Remind me to call my granddaughter tomorrow morning."
+7. Audio is processed through Wispr.
+8. Transcript is returned.
+9. Intent is detected.
+10. Reminder is saved.
+11. Confirmation appears.
+12. Watch speaks confirmation.
+13. Ask: "What do I need to do tomorrow?"
+14. The reminder is retrieved and spoken.
+
+Repeat the same journey in another supported Indian language when API access and language support allow it.
+
+If emulator microphone access is unavailable, perform a clearly labeled fixture-based development test and separately report that live microphone verification remains incomplete.
+
+## Docker test
+
+Run:
+
+`docker compose up --build`
+
+Verify:
+
+- Image builds.
+- API starts.
+- Health endpoint responds.
+- Database persists.
+- Application works without optional LLM keys.
+- Development mode is clearly labeled when Wispr credentials are absent.
+
+Then test:
+
+`docker compose down`
+
+Restart the services and verify that reminders still exist.
+
+---
+
+# 19. REPOSITORY STRUCTURE
+
+Use a clean monorepo.
+
+vanigrid-app/
+|
+├── android/
+│   ├── app/
+│   │   └── src/
+│   │       ├── main/
+│   │       │   ├── java/com/vanigrid/
+│   │       │   │   ├── MainActivity.kt
+│   │       │   │   ├── ui/
+│   │       │   │   │   ├── home/
+│   │       │   │   │   ├── voice/
+│   │       │   │   │   ├── reminders/
+│   │       │   │   │   ├── memories/
+│   │       │   │   │   └── settings/
+│   │       │   │   ├── audio/
+│   │       │   │   ├── network/
+│   │       │   │   ├── data/
+│   │       │   │   ├── domain/
+│   │       │   │   └── utils/
+│   │       │   └── AndroidManifest.xml
+│   │       └── test/
+│   │
+│   ├── build.gradle.kts
+│   ├── settings.gradle.kts
+│   └── gradle/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── api/
+│   │   ├── core/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── services/
+│   │   │   ├── wispr/
+│   │   │   ├── intent/
+│   │   │   ├── reminders/
+│   │   │   └── memories/
+│   │   └── database/
+│   │
+│   ├── tests/
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── docker-compose.yml
+├── .dockerignore
+├── .env.example
+├── .gitignore
+├── README.md
+└── docs/
+    ├── architecture.md
+    ├── api.md
+    └── demo-script.md
+
+Adapt the structure if needed, but preserve clear separation between the native client, backend, and business logic.
+
+---
+
+# 20. IMPLEMENTATION PHASES
+
+## Phase 1: Project foundation
+
+- Initialize native Wear OS project.
+- Configure Kotlin and Compose.
+- Create round-screen home screen.
+- Create backend FastAPI project.
+- Configure SQLite.
+- Create Dockerfile and Compose.
+- Verify backend starts.
+
+## Phase 2: Wispr integration
+
+- Review official API documentation.
+- Verify developer API access.
+- Implement secure authentication.
+- Implement Wispr transcription provider.
+- Implement audio upload or streaming.
+- Handle errors.
+- Test using real credentials if available.
+
+Do not spend time implementing an undocumented integration.
+
+If access is pending, finish the interface and development test adapter, but keep the live integration as an explicitly unresolved dependency.
+
+## Phase 3: Intent engine
+
+- Create reminder intent.
+- Retrieve reminder intent.
+- Save memory intent.
+- Retrieve memory intent.
+- Complete reminder intent.
+- Date and time extraction.
+- Ambiguity handling.
+
+## Phase 4: Native audio and response
+
+- Implement microphone permission.
+- Implement native audio capture.
+- Implement backend audio communication.
+- Connect transcription results.
+- Implement Android TextToSpeech.
+- Implement vibration feedback.
+- Implement error states.
+
+## Phase 5: Persistence and integration
+
+- Connect watch and backend.
+- Implement reminder operations.
+- Implement memory operations.
+- Test the complete interaction.
+- Verify persistence.
+
+## Phase 6: Docker and quality assurance
+
+- Test Docker Compose.
+- Test no-key startup.
+- Test SQLite persistence.
+- Test API.
+- Test native APK.
+- Test emulator microphone where available.
+- Run automated tests.
+- Fix failures.
+
+## Phase 7: Submission preparation
+
+- README.
+- Architecture diagram.
+- API documentation.
+- Public GitHub repository.
+- APK build.
+- Demo video.
+- Pitch deck.
+
+Do not leave the Docker work until the last phase.
+
+---
+
+# 21. SCOPE CONTROL
+
+The hackathon deadline is tight.
+
+Do not overbuild.
+
+Do not build:
+
+- A smartwatch operating system.
+- A web dashboard.
+- A React or Next.js application as the product.
+- A companion phone application unless absolutely necessary.
+- GPS navigation.
+- Medical monitoring.
+- Family tracking.
+- An elaborate multi-agent framework.
+- A complicated analytics system.
+- A large social platform.
+
+Focus on:
+
+1. Native smartwatch interaction.
+2. Wispr-powered voice transcription.
+3. Intelligent intent processing.
+4. Reminder management.
+5. Personal memory.
+6. Spoken responses.
+7. Dockerized backend.
+
+The goal is one complete and convincing product experience.
+
+---
+
+# 22. DEFINITION OF DONE
+
+The project is complete only when:
+
+- Native APK builds successfully.
+- APK launches on a Wear OS emulator.
+- Interface is optimized for a round smartwatch.
+- Microphone permission works.
+- Actual audio capture is implemented.
+- Wispr API integration is implemented.
+- Real Wispr transcription has been verified with credentials.
+- Intent processing works.
+- Reminders can be created and retrieved.
+- Memories can be saved and retrieved.
+- Responses are spoken using Android TextToSpeech.
+- Backend runs through Docker Compose.
+- SQLite persists through container restarts.
+- API keys are protected.
+- No-key development startup works.
+- Tests pass.
+- README explains the entire setup.
+
+A simulated transcription does not satisfy the real Wispr integration requirement.
+
+A browser-based UI does not satisfy the native smartwatch requirement.
+
+A Dockerfile that has not been built and tested does not satisfy the Docker requirement.
+
+---
+
+# 23. EXECUTION INSTRUCTIONS
+
+Start by inspecting the development environment.
+
+Check:
+
+- Java version.
+- Kotlin and Gradle compatibility.
+- Android SDK.
+- Android Studio availability.
+- Wear OS emulator availability.
+- Python version.
+- Docker.
+- Docker Compose.
+
+Then inspect the current working directory.
+
+Do not modify the existing VaniGrid marketing repository.
+
+Create a separate native smartwatch and backend project.
+
+Build actual files.
+
+Run the build and tests.
+
+Do not stop after writing an implementation plan.
+
+Make reasonable technical decisions independently.
+
+If Wispr API access or credentials are missing, identify this immediately and clearly distinguish completed implementation from unverified integration.
+
+Do not invent API contracts.
+
+Do not fake successful live speech processing.
+
+## Final implementation report
+
+Report:
+
+1. Native application features.
+2. Backend features.
+3. Wispr integration status.
+4. Supported language status.
+5. Audio capture status.
+6. Database schema.
+7. API endpoints.
+8. Docker configuration.
+9. APK build result.
+10. Wear OS emulator test result.
+11. Docker test result.
+12. Automated test results.
+13. Known limitations.
+14. Remaining submission tasks.
+
+Include exact commands to build and run everything.
+
+---
+
+# FINAL PRODUCT STANDARD
+
+VaniGrid must demonstrate that an older adult can use a smartwatch as a natural voice interface.
+
+The evaluator should be able to see:
+
+1. A genuine native smartwatch application.
+2. A simple microphone-first experience.
+3. Actual Wispr Flow speech transcription.
+4. Natural language intent processing.
+5. A reminder being saved.
+6. The reminder being retrieved through another voice request.
+7. A spoken response.
+8. Persistent data.
+9. A reproducible Dockerized backend.
+
+Build the product for the wrist, not for a browser.
+
+Use Wispr as the primary voice input technology.
+
+Make the experience simple enough that an older adult can use it without learning how to operate another complicated application.
+
+Build VaniGrid.

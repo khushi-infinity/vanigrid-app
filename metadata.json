@@ -1,0 +1,6 @@
+{
+  "name": "VaniGrid",
+  "description": "Voice-first native Wear OS smartwatch companion using Android SpeechRecognizer and a Dockerized FastAPI + SQLite backend for older adults in India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

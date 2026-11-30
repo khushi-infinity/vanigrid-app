@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VaniGrid</string>
+    <string name="mic_permission_rationale">VaniGrid needs the watch microphone only when you tap Speak, so Android Speech Recognition can transcribe your request.</string>
+    <string name="speech_processing_notice">Speech is captured on the watch when you tap Speak and transcribed by Android\'s configured speech recognition service (on-device when supported, otherwise via the system speech service). Only the recognized text is sent to the VaniGrid backend.</string>
+</resources>

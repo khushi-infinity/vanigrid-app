@@ -1,0 +1,1 @@
+"""VaniGrid FastAPI backend package."""

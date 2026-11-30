@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+android/
+docs/
+README.md
+docker-compose.yml
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.venv
+**/*.db
+**/*.sqlite3

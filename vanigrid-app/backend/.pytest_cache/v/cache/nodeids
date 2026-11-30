@@ -1,0 +1,14 @@
+[
+  "tests/test_backend.py::test_assistant_rejects_empty_and_whitespace_transcripts",
+  "tests/test_backend.py::test_audio_validation_and_resampling_to_wispr_contract",
+  "tests/test_backend.py::test_end_to_end_assistant_reminders_memories_and_persistence",
+  "tests/test_backend.py::test_health_starts_without_credentials_and_reports_android_speech_pipeline",
+  "tests/test_backend.py::test_health_without_wispr_key_labels_development_mode_and_hides_secrets",
+  "tests/test_backend.py::test_intent_classification_and_ist_date_parsing",
+  "tests/test_backend.py::test_provider_selection_and_secret_isolation",
+  "tests/test_backend.py::test_transcribe_endpoint_without_key_requires_explicit_fixture",
+  "tests/test_backend.py::test_unsupported_language_normalizes_gracefully_and_preserves_6_indian_languages",
+  "tests/test_backend.py::test_websocket_stream_in_development_mode",
+  "tests/test_backend.py::test_wispr_provider_rest_boundary_mocked_success_and_errors",
+  "tests/test_wispr_live_integration.py::test_live_wispr_rest_transcription"
+]
