@@ -65,7 +65,7 @@ android {
 
 dependencies {
     val wearComposeVersion = "1.5.0"
-    val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
+    val composeBom = platform("androidx.compose:compose-bom:2025.05.01")
 
     implementation(composeBom)
     implementation("androidx.core:core-ktx:1.15.0")

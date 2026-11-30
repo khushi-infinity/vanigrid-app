@@ -208,7 +208,7 @@ VaniGrid replaces small-screen typing and nested menus with a **wrist-first voic
 - **`memories`**: `id`, `content`, `category`, `original_utterance`, `language`, `created_at`, `updated_at`
 - **`conversations`**: `id`, `user_message`, `assistant_response`, `detected_intent`, `language`, `created_at`
 
-### REST Endpoints (see `docs/api.md` for full schemas)
+### REST Endpoints (see `vanigrid-app/docs/api.md` for full schemas)
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | `GET` | `/health` | Service status, SQLite check, and speech pipeline metadata |
@@ -226,64 +226,68 @@ VaniGrid replaces small-screen typing and nested menus with a **wrist-first voic
 ## 8. Repository Structure
 
 ```text
-vanigrid-app/
-├── android/                                  # Native Wear OS Kotlin + Compose Material 3 app
-│   ├── app/
-│   │   ├── build.gradle.kts                  # Wear OS SDK 30–35, Compose 1.5.0, BuildConfig URLs
-│   │   ├── proguard-rules.pro
-│   │   └── src/
-│   │       ├── main/
-│   │       │   ├── AndroidManifest.xml       # Standalone watch flag, permissions, RecognitionService query
-│   │       │   ├── res/
-│   │       │   │   ├── values/               # strings.xml, themes.xml
-│   │       │   │   └── xml/                  # HTTPS-only release network_security_config.xml
-│   │       │   └── java/com/vanigrid/
-│   │       │       ├── MainActivity.kt       # AppScaffold, SwipeDismissableNavHost, permission & lifecycle hooks
-│   │       │       ├── speech/               # SpeechTranscriptionProvider + AndroidSpeechRecognitionProvider
-│   │       │       ├── audio/                # WearAudioRecorder.kt + WavEncoder.kt (16 kHz mono PCM WAV)
-│   │       │       ├── data/                 # UserPreferencesRepository.kt (DataStore)
-│   │       │       ├── domain/               # Models.kt (DTOs, VoiceLanguage, VoiceStage)
-│   │       │       ├── network/              # VaniGridApiClient.kt (OkHttp)
-│   │       │       ├── ui/
-│   │       │       │   ├── VaniGridViewModel.kt
-│   │       │       │   ├── theme/            # VaniGridTheme.kt
-│   │       │       │   ├── home/             # HomeScreen.kt
-│   │       │       │   ├── voice/            # VoiceScreen.kt
-│   │       │       │   ├── reminders/        # RemindersScreen.kt
-│   │       │       │   ├── memories/         # MemoriesScreen.kt
-│   │       │       │   └── settings/         # LanguageSettingsScreen.kt
-│   │       │       └── utils/                # WearSpeechSpeaker.kt (Android TTS + haptics)
-│   │       ├── debug/res/xml/                # Debug-only cleartext exception strictly for 10.0.2.2
-│   │       └── test/java/com/vanigrid/       # VaniGridWearTest.kt (JUnit + MockWebServer)
-│   ├── build.gradle.kts
-│   ├── settings.gradle.kts
-│   ├── gradle.properties
-│   └── gradle/wrapper/gradle-wrapper.properties
-├── backend/                                  # Python FastAPI + SQLite backend
-│   ├── app/
-│   │   ├── main.py                           # FastAPI app, lifespan DB init, safe exception handler
-│   │   ├── api/routes.py                     # Health, Assistant, Reminders, Memories routes
-│   │   ├── core/                             # config.py, languages.py (6 Indian languages)
-│   │   ├── database/session.py               # SQLAlchemy 2.0 + SQLite WAL engine
-│   │   ├── models/entities.py                # Reminder, Memory, Conversation ORM models
-│   │   ├── schemas/contracts.py              # Pydantic v2 request/response models
-│   │   └── services/
-│   │       ├── intent/                       # engine.py, datetime_parser.py
-│   │       ├── reminders/service.py
-│   │       └── memories/service.py
-│   ├── tests/test_backend.py                 # Pytest unit, API, and persistence test suite
-│   ├── Dockerfile                            # Multi-stage non-root Python 3.12 container
-│   ├── pytest.ini
-│   └── requirements.txt
-├── docs/
-│   ├── architecture.md
-│   ├── api.md
-│   └── demo-script.md
-├── docker-compose.yml                        # vanigrid-api + persistent vanigrid_sqlite_data volume
-├── .dockerignore
-├── .env.example
-├── .gitignore
-└── README.md
+├── README.md
+└── vanigrid-app/
+    ├── android/                                  # Native Wear OS Kotlin + Compose Material 3 app
+    │   ├── app/
+    │   │   ├── build.gradle.kts                  # Wear OS SDK 30–35, Compose 1.5.0, BuildConfig URLs
+    │   │   ├── proguard-rules.pro
+    │   │   └── src/
+    │   │       ├── main/
+    │   │       │   ├── AndroidManifest.xml       # Standalone watch flag, permissions, RecognitionService query
+    │   │       │   ├── res/
+    │   │       │   │   ├── values/               # strings.xml, themes.xml
+    │   │       │   │   └── xml/                  # HTTPS-only release network_security_config.xml
+    │   │       │   └── java/com/vanigrid/
+    │   │       │       ├── MainActivity.kt       # AppScaffold, SwipeDismissableNavHost, permission & lifecycle hooks
+    │   │       │       ├── speech/               # SpeechTranscriptionProvider + AndroidSpeechRecognitionProvider
+    │   │       │       ├── audio/                # WearAudioRecorder.kt + WavEncoder.kt (16 kHz mono PCM WAV)
+    │   │       │       ├── data/                 # UserPreferencesRepository.kt (DataStore)
+    │   │       │       ├── domain/               # Models.kt (DTOs, VoiceLanguage, VoiceStage)
+    │   │       │       ├── network/              # VaniGridApiClient.kt (OkHttp)
+    │   │       │       ├── ui/
+    │   │       │       │   ├── VaniGridViewModel.kt
+    │   │       │       │   ├── theme/            # VaniGridTheme.kt
+    │   │       │       │   ├── home/             # HomeScreen.kt
+    │   │       │       │   ├── voice/            # VoiceScreen.kt
+    │   │       │       │   ├── reminders/        # RemindersScreen.kt
+    │   │       │       │   ├── memories/         # MemoriesScreen.kt
+    │   │       │       │   └── settings/         # LanguageSettingsScreen.kt
+    │   │       │       └── utils/                # WearSpeechSpeaker.kt (Android TTS + haptics)
+    │   │       ├── debug/res/xml/                # Debug-only cleartext exception strictly for 10.0.2.2
+    │   │       └── test/java/com/vanigrid/       # VaniGridWearTest.kt (JUnit + MockWebServer)
+    │   ├── build.gradle.kts
+    │   ├── settings.gradle.kts
+    │   ├── gradle.properties
+    │   ├── gradlew
+    │   ├── gradlew.bat
+    │   └── gradle/wrapper/
+    │       ├── gradle-wrapper.jar
+    │       └── gradle-wrapper.properties
+    ├── backend/                                  # Python FastAPI + SQLite backend
+    │   ├── app/
+    │   │   ├── main.py                           # FastAPI app, lifespan DB init, safe exception handler
+    │   │   ├── api/routes.py                     # Health, Assistant, Reminders, Memories routes
+    │   │   ├── core/                             # config.py, languages.py (6 Indian languages)
+    │   │   ├── database/session.py               # SQLAlchemy 2.0 + SQLite WAL engine
+    │   │   ├── models/entities.py                # Reminder, Memory, Conversation ORM models
+    │   │   ├── schemas/contracts.py              # Pydantic v2 request/response models
+    │   │   └── services/
+    │   │       ├── intent/                       # engine.py, datetime_parser.py
+    │   │       ├── reminders/service.py
+    │   │       └── memories/service.py
+    │   ├── tests/test_backend.py                 # Pytest unit, API, and persistence test suite
+    │   ├── Dockerfile                            # Multi-stage non-root Python 3.12 container
+    │   ├── pytest.ini
+    │   └── requirements.txt
+    ├── docs/
+    │   ├── architecture.md
+    │   ├── api.md
+    │   └── demo-script.md
+    ├── docker-compose.yml                        # vanigrid-api + persistent vanigrid_sqlite_data volume
+    ├── .dockerignore
+    ├── .env.example
+    └── .gitignore
 ```
 
 ---
